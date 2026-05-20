@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUMINA LUXE | 高定光影艺术空间</title>
+    <style>
+        /* 基础样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #0d0d0d;
+            font-family: 'Helvetica Neue', 'PingFang SC', sans-serif;
+            overflow-x: hidden;
+            color: #ffffff;
+        }
+
+        /* 顶部导航 */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 30px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference; /* 让导航栏在任何光影背景下都清晰可见 */
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            letter-spacing: 2px;
+            margin-left: 40px;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+        nav a:hover { opacity: 1; }
+
+        /* 首屏核心容器 */
+        .hero-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 空间底座：隐约的虚影层 */
+        .space-ambient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #0d0d0d 80%);
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 品牌中央文案 */
+        .brand-title {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none; /* 穿透鼠标事件 */
+        }
+
+        .brand-title h1 {
+            font-size: 48px;
+            font-weight: 200;
+            letter-spacing: 12px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            background: linear-gradient(180deg, #ffffff 0%, #aaaaaa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-title p {
+            font-size: 14px;
+            font-weight: 300;
+            letter-spacing: 6px;
+            color: #888;
+        }
+
+        /* 核心光影渲染画布 */
+        #lightCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 5;
+            cursor: none; /* 隐藏原生鼠标，使用自定义光源 */
+        }
+
+        /* 自定义手电筒光晕指示器 */
+        .light-cursor {
+            position: fixed;
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 99;
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        /* 底部当前风格提示 */
+        .style-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            font-size: 12px;
+            letter-spacing: 4px;
+            color: #666;
+            text-transform: uppercase;
+            transition: color 0.5s;
+        }
+
+        /* 侧边高定规格分类 */
+        .side-tabs {
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .tab-item {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: #444;
+            text-transform: uppercase;
+            transition: color 0.3s, padding-right 0.3s;
+            cursor: pointer;
+            text-align: right;
+        }
+        .tab-item.active {
+            color: #fff;
+            padding-right: 10px;
+            border-right: 2px solid #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 柔和的跟随光圈 -->
+    <div class="light-cursor" id="cursor"></div>
+
+    <!-- 导航栏 -->
+    <header>
+        <div class="logo">Lumina Luxe</div>
+        <nav>
+            <a href="#gallery">高定画廊</a>
+            <a href="#materials">光影材质</a>
+            <a href="#about">品牌美学</a>
+            <a href="#contact">私享定制</a>
+        </nav>
+    </header>
+
+    <!-- 主展示区 -->
+    <div class="hero-container">
+        <!-- 隐约的暗夜背景层 -->
+        <div class="space-ambient"></div>
+
+        <!-- 中央静态文案（被光照亮时极具质感） -->
+        <div class="brand-title">
+            <h1 id="mainHeading">Space is Invisible</h1>
+            <p id="subHeading">空间无形，直至高定之光将其唤醒</p>
+        </div>
+
+        <!-- 动态光影交互核心画布 -->
+        <canvas id="lightCanvas"></canvas>
+
+        <!-- 右侧分类 -->
+        <div class="side-tabs">
+            <div class="tab-item" id="tab-modern">Modern / 现代极简</div>
+            <div class="tab-item" id="tab-classic">Classic / 法式奢华</div>
+            <div class="tab-item" id="tab-oriental">Zen / 东方意境</div>
+        </div>
+
+        <!-- 底部风格状态指示 -->
+        <div class="style-indicator" id="indicator">探索屏幕：移动鼠标点亮空间</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('lightCanvas');
+        const ctx = canvas.getContext('2d');
+        const cursor = document.getElementById('cursor');
+        const indicator = document.getElementById('indicator');
+        const mainHeading = document.getElementById('mainHeading');
+        const subHeading = document.getElementById('subHeading');
+
+        // 侧边标签
+        const tabs = {
+            modern: document.getElementById('tab-modern'),
+            classic: document.getElementById('tab-classic'),
+            oriental: document.getElementById('tab-oriental')
+        };
+
+        // 鼠标及光源状态
+        let mouse = { x: -1000, y: -1000, isActive: false };
+
+        // 调整画布大小
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            drawScene();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // 监听鼠标移动
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            mouse.isActive = true;
+            
+            // 让跟随光圈平滑移动
+            cursor.style.left = mouse.x + 'px';
+            cursor.style.top = mouse.y + 'px';
+            
+            drawScene();
+        });
+
+        // 核心渲染逻辑：纯前端代码模拟高定光影环境
+        function drawScene() {
+            // 1. 清空并绘制极暗的环境基调
+            ctx.fillStyle = '#0d0d0d';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (!mouse.isActive) return;
+
+            // 2. 根据鼠标所处的屏幕区域，动态切换灯饰风格和光影氛围
+            let currentStyle = "";
+            let lightColor = "rgba(255, 255, 255, 0.3)";
+            let shadowType = "none";
+            const third = canvas.width / 3;
+
+            // 初始化所有标签状态
+            Object.values(tabs).forEach(tab => tab.classList.remove('active'));
+
+            if (mouse.x < third) {
+                // 【左侧区域：现代极简风格】 - 4000K 利落中性硬质光
+                currentStyle = "Modern Minimalist / 现代极简";
+                lightColor = "rgba(230, 240, 255, 0.4)"; 
+                tabs.modern.classList.add('active');
+                indicator.style.color = '#8ea4bf';
+                
+                // 绘制现代线性灯具与几何光影虚影
+                drawModernScene(mouse.x, mouse.y);
+
+            } else if (mouse.x >= third && mouse.x < third * 2) {
+                // 【中间区域：法式奢华水晶】 - 2700K 华丽温暖折射光
+                currentStyle = "Classic Luxury / 法式奢华";
+                lightColor = "rgba(255, 220, 160, 0.5)";
+                tabs.classic.classList.add('active');
+                indicator.style.color = '#d4af37';
+                
+                // 绘制奢华水晶灯的焦散(Caustics)折射光芒
+                drawClassicScene(mouse.x, mouse.y);
+
+            } else {
+                // 【右侧区域：新中式意境】 - 3000K 宣纸漫反射竹影
+                currentStyle = "Oriental Zen / 东方意境";
+                lightColor = "rgba(255, 235, 200, 0.35)";
+                tabs.oriental.classList.add('active');
+                indicator.style.color = '#9ca685';
+                
+                // 绘制中式格栅与漏窗竹影
+                drawOrientalScene(mouse.x, mouse.y);
+            }
+
+            indicator.innerText = `当前光影氛围：${currentStyle}`;
+
+            // 3. 动态绘制鼠标化身的"高定聚光灯"光源
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen'; // 使用屏幕混合模式，让光影叠加更真实
+            
+            let gradient = ctx.createRadialGradient(mouse.x, mouse.y, 10, mouse.x, mouse.y, 300);
+            gradient.addColorStop(0, lightColor);
+            gradient.addColorStop(0.2, lightColor.replace('0.', '0.15'));
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, 300, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // ==================== 风格一：现代极简光影线 ====================
+        function drawModernScene(mx, my) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.lineWidth = 2;
+            
+            // 绘制建筑线性灯轨虚影
+            for(let i = 0; i < canvas.width; i += 80) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i + (mx - canvas.width/2)*0.1, canvas.height);
+                ctx.stroke();
+            }
+            
+            // 吊灯轮廓
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            ctx.fillRect(canvas.width/6 - 2, 0, 4, 300); // 吊线
+            ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+            ctx.strokeRect(canvas.width/6 - 100, 300, 200, 10); // 线性灯体
+            ctx.restore();
+        }
+
+        // ==================== 风格二：法式水晶折射焦散 ====================
+        function drawClassicScene(mx, my) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            
+            // 模拟水晶折射出的多角度散射光芒
+            const numRays = 24;
+            const centerX = canvas.width / 2;
+            const centerY = 250;
+            
+            // 绘制复杂的吊灯线条
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, centerY - 50);
+            ctx.strokeStyle = 'rgba(212,175,55,0.3)';
+            ctx.stroke();
+
+            // 绘制折射出的发散光斑
+            let dist = Math.hypot(mx - centerX, my - centerY);
+            if(dist < 400) {
+                ctx.strokeStyle = 'rgba(255, 230, 180, 0.1)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < numRays; i++) {
+                    let angle = (i / numRays) * Math.PI * 2 + (mx * 0.002);
+                    ctx.beginPath();
+                    ctx.moveTo(centerX, centerY);
+                    ctx.lineTo(centerX + Math.cos(angle) * 600, centerY + Math.sin(angle) * 600);
+                    ctx.stroke();
+                }
+            }
+            
+            // 抽象水晶灯体
+            ctx.fillStyle = 'rgba(255,255,255,0.2)';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY - 20, 40, 0, Math.PI*2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // ==================== 风格三：新中式云石漫反射与竹影 ====================
+        function drawOrientalScene(mx, my) {
+            ctx.save();
+            const rightX = (canvas.width / 3) * 2.5;
+            const centerY = canvas.height / 2;
+
+            // 模拟光线穿过窗格在墙上留下的影子
+            ctx.fillStyle = 'rgba(0,0,0,0.6)';
+            
+            // 绘制竹叶影子虚影（跟随鼠标位置产生轻微对流感）
+            ctx.fillStyle = 'rgba(15, 20, 10, 0.25)';
+            ctx.beginPath();
+            // 简易竹叶几何体
+            for(let i=0; i<5; i++) {
+                let ox = rightX - 100 + (i*40) + (mx * 0.02);
+                let oy = centerY - 200 + (i*50);
+                ctx.ellipse(ox, oy, 15, 80, Math.PI/4, 0, Math.PI*2);
+            }
+            ctx.fill();
+
+            // 东方壁灯本身（圆明如月）
+            ctx.fillStyle = 'rgba(255, 240, 200, 0.15)';
+            ctx.beginPath();
+            ctx.arc(rightX, centerY - 50, 70, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // 初始化启动
+        resizeCanvas();
+    </script>
+</body>
+</html>

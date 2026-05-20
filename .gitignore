@@ -1,0 +1,23 @@
+# 依赖
+node_modules/
+package-lock.json
+yarn.lock
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 构建输出
+dist/
+build/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 部署
+.vercel/
+.netlify/
